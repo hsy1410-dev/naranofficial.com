@@ -12,7 +12,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { useContent } from '../lib/content-context'
-import { ArticleCard, ArrowLink, Checklist, EmptyState, PageHero } from '../components/ui'
+import { ArticleCard, ArrowLink, Checklist, EmptyState, LawyerCard, PageHero } from '../components/ui'
 import { ContactBanner } from '../components/Layout'
 import type { Article, ArticleKind } from '../lib/types'
 import Companies from './Companies'
@@ -184,17 +184,7 @@ function Library({ kind }: { kind: ArticleKind }) {
         {kind === 'lawyer' ? (
           <div className="lawyer-grid">
             {all.map((a) => (
-              <Link className="lawyer-card" key={a.id} to={`/lawyers/${a.id}`}>
-                <div className="lawyer-photo">
-                  <img src={a.image} alt={a.title} />
-                </div>
-                <span>{a.category}</span>
-                <h2>
-                  {a.title}
-                  <ArrowUpRight size={23} />
-                </h2>
-                <p>{a.excerpt}</p>
-              </Link>
+              <LawyerCard key={a.id} article={a} />
             ))}
           </div>
         ) : visible.length ? (

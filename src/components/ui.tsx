@@ -1,6 +1,18 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, ArrowRight, Check, X } from 'lucide-react'
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Check,
+  X,
+  TrendingUp,
+  LockKeyhole,
+  Network,
+  Coins,
+  Building2,
+  BriefcaseBusiness,
+  Scale,
+} from 'lucide-react'
 import type { Article } from '../lib/types'
 
 export function BrandLogo() {
@@ -67,8 +79,18 @@ export function Checklist({ items }: { items: string[] }) {
     </ul>
   )
 }
+const practiceIcons: Record<string, typeof Scale> = {
+  investment: TrendingUp,
+  exchange: LockKeyhole,
+  ponzi: Network,
+  crypto: Coins,
+  planned: Building2,
+  sidejob: BriefcaseBusiness,
+}
+
 export function ArticleCard({ article, index }: { article: Article; index?: number }) {
   const paths = { practice: 'practice', case: 'cases', guide: 'guides', faq: 'faq', lawyer: 'lawyers' }
+  const PracticeIcon = practiceIcons[article.id] || Scale
   return (
     <Link
       to={`/${paths[article.kind]}/${article.id}`}
@@ -76,19 +98,46 @@ export function ArticleCard({ article, index }: { article: Article; index?: numb
       data-reveal
       data-reveal-delay={index === undefined ? undefined : (index % 3) * 80}
     >
-      <span className="card-kicker">
-        {index !== undefined
-          ? String(index + 1).padStart(2, '0')
-          : article.kind === 'case'
-            ? `${article.category} · 가상 예시`
-            : article.category}
-      </span>
+      {article.kind === 'practice' ? (
+        <span className="practice-icon">
+          <PracticeIcon size={26} strokeWidth={1.65} />
+        </span>
+      ) : (
+        <span className="card-kicker">
+          {article.kind === 'case' ? `${article.category} · 가상 예시` : article.category}
+        </span>
+      )}
       <h3>{article.title}</h3>
       <p>{article.excerpt}</p>
       <span className="card-link">
         자세히 보기
         <ArrowUpRight size={17} strokeWidth={1.4} />
       </span>
+    </Link>
+  )
+}
+
+export function LawyerCard({ article }: { article: Article }) {
+  return (
+    <Link className="lawyer-card" to={`/lawyers/${article.id}`} data-reveal>
+      <div className="lawyer-photo">
+        <img src={article.image} alt={article.title} loading="lazy" />
+      </div>
+      <div className="lawyer-card-copy">
+        <p className="lawyer-category">{article.category}</p>
+        <h2>{article.title}</h2>
+        <p>{article.excerpt}</p>
+        {article.checks.length > 0 && (
+          <ul className="lawyer-credentials">
+            {article.checks.slice(0, 3).map((check, index) => (
+              <li key={index}>{check}</li>
+            ))}
+          </ul>
+        )}
+        <span className="card-link">
+          약력 자세히 보기 <ArrowUpRight size={17} />
+        </span>
+      </div>
     </Link>
   )
 }

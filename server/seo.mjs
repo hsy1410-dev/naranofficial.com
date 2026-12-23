@@ -19,8 +19,12 @@ export const escape = (value) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   )
+const productionOrigin = 'https://www.naranofficial.com'
 export const siteOrigin = (req) =>
-  (process.env.SITE_URL || `http://${req?.headers?.host || 'localhost'}`).replace(/\/+$/, '')
+  (
+    process.env.SITE_URL ||
+    (process.env.NODE_ENV === 'production' ? productionOrigin : `http://${req?.headers?.host || 'localhost'}`)
+  ).replace(/\/+$/, '')
 const absolute = (url, origin) => new URL(url, origin + '/').href
 const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
 const cdata = (value) => `<![CDATA[${String(value).replaceAll(']]>', ']]]]><![CDATA[>')}]]>`
@@ -325,7 +329,7 @@ export async function llmsTxt(origin) {
 // IndexNow로 네이버·빙 등에 새 글·수정·삭제를 바로 알립니다. 구글은 사이트맵 lastmod로 확인합니다.
 // 키는 검색엔진이 /{키}.txt로 확인하는 공개 값이라 비밀일 필요가 없습니다. INDEXNOW_KEY가 없으면
 // 사이트 도메인에서 항상 같은 키를 만들어 별도 설정·저장 없이 동작합니다.
-export function indexNowKey(origin = process.env.SITE_URL) {
+export function indexNowKey(origin = siteOrigin()) {
   const custom = process.env.INDEXNOW_KEY || ''
   if (/^[a-zA-Z0-9-]{8,128}$/.test(custom)) return custom
   try {
@@ -338,7 +342,7 @@ export function indexNowKey(origin = process.env.SITE_URL) {
   }
 }
 // 운영 HTTPS 주소에서만 알립니다. 개발 서버 주소는 검색엔진에 보내지 않습니다.
-export const indexNowEnabled = () => /^https:\/\//.test(process.env.SITE_URL || '') && !isLocal()
+export const indexNowEnabled = () => /^https:\/\//.test(siteOrigin()) && !isLocal()
 export const indexNowEndpoints = [
   'https://searchadvisor.naver.com/indexnow',
   'https://api.indexnow.org/indexnow',
@@ -354,7 +358,7 @@ export const companyUrls = (...companies) => [
 // 저장을 막지 않도록 실패는 기록만 하고, 응답이 늦어도 3초 안에 끝냅니다.
 export async function notifySearchEngines(paths) {
   if (!indexNowEnabled() || !paths.length) return
-  const origin = new URL(process.env.SITE_URL)
+  const origin = new URL(siteOrigin())
   const key = indexNowKey(origin.origin)
   const body = JSON.stringify({
     host: origin.host,
