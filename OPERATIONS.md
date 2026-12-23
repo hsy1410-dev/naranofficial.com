@@ -159,11 +159,11 @@ npm start
 
 Vercel용 `api/`와 `vercel.json`도 포함했습니다. 빌드 명령은 `npm run build`, 출력 폴더는 `dist`입니다. 서버 함수가 `dist-server`의 React 서버 렌더링을 사용합니다. 공개 상세페이지는 JavaScript 실행 전 HTML에 본문·제목·설명이 포함되며, 사이트맵·RSS 등 검색 관련 주소는 아래 [검색 노출(SEO)·AI 수집](#검색-노출seoai-수집)을 참고하세요. 관리자 경로는 검색 제외 처리합니다. [Vercel 파일 포함 설정](https://vercel.com/docs/project-configuration/vercel-json#functions)
 
-`SITE_URL`은 실제 접속 도메인의 **정확한 origin**으로 설정합니다. 다른 출처의 쓰기 요청은 거절합니다. API가 필요한 사이트이므로 `dist`만 정적 호스팅에 업로드하면 상담·관리자 기능이 동작하지 않습니다.
+운영 환경변수 `SITE_URL`은 `https://www.naranofficial.kr`로 설정합니다. Vercel 프로젝트의 Domains에서 `www.naranofficial.kr`과 `naranofficial.kr`을 연결하고 DNS·HTTPS 연결을 확인하세요. `vercel.json`은 `naranofficial.kr`의 각 경로를 `www.naranofficial.kr`의 같은 경로로 영구 이동합니다. 환경변수 변경은 새 배포부터 적용됩니다. 다른 출처의 쓰기 요청은 거절합니다. API가 필요한 사이트이므로 `dist`만 정적 호스팅에 업로드하면 상담·관리자 기능이 동작하지 않습니다.
 
 ## 검색 노출(SEO)·AI 수집
 
-서버가 아래 주소를 저장된 데이터로 매번 만들어 제공합니다. 모든 주소는 `SITE_URL` 기준 절대 주소입니다. 자료가 많아도 저장소를 매번 읽지 않도록 CDN에서 5분간 재사용합니다.
+서버가 아래 주소를 저장된 데이터로 매번 만들어 제공합니다. 정식 주소는 `https://www.naranofficial.kr`이며, 모든 주소는 `SITE_URL` 기준 절대 주소입니다. 자료가 많아도 저장소를 매번 읽지 않도록 CDN에서 5분간 재사용합니다.
 
 | 주소 | 내용 |
 | --- | --- |
@@ -176,14 +176,14 @@ Vercel용 `api/`와 `vercel.json`도 포함했습니다. 빌드 명령은 `npm r
 
 ### Google Search Console
 
-1. 속성을 추가하고 소유권을 확인합니다. `public/google…html` 파일 확인 또는 `GOOGLE_SITE_VERIFICATION` 메타 태그 중 하나를 사용합니다.
-2. Sitemaps 메뉴에서 `sitemap.xml`을 제출합니다.
+1. `https://www.naranofficial.kr` URL 접두어 속성을 추가하고 소유권을 확인합니다. `public/google…html` 파일 확인 또는 `GOOGLE_SITE_VERIFICATION` 메타 태그 중 하나를 사용합니다.
+2. Sitemaps 메뉴에서 `https://www.naranofficial.kr/sitemap.xml`을 제출합니다.
 3. 중요한 업체 상세페이지는 URL 검사에서 색인 생성을 요청할 수 있습니다. 구글은 IndexNow를 사용하지 않으므로 사이트맵의 수정일로 변경을 확인합니다.
 
 ### 네이버 서치어드바이저
 
-1. 사이트를 등록하고 소유확인을 합니다. `public/naver…html` 파일 또는 `NAVER_SITE_VERIFICATION` 메타 태그를 사용합니다.
-2. 요청 → 사이트맵 제출에 `https://도메인/sitemap.xml`, RSS 제출에 `https://도메인/rss.xml`을 등록합니다.
+1. `https://www.naranofficial.kr`을 등록하고 소유확인을 합니다. `public/naver…html` 파일 또는 `NAVER_SITE_VERIFICATION` 메타 태그를 사용합니다.
+2. 요청 → 사이트맵 제출에 `https://www.naranofficial.kr/sitemap.xml`, RSS 제출에 `https://www.naranofficial.kr/rss.xml`을 등록합니다.
 3. 검증 → robots.txt에서 수집 허용을 확인합니다.
 4. IndexNow는 별도 설정 없이 동작합니다. `SITE_URL`이 HTTPS 운영 주소이면 업체·콘텐츠를 등록·수정·삭제할 때 네이버와 IndexNow 공용 주소(빙 등에 공유)에 바로 알립니다. 키는 도메인에서 만든 고정값이며 `https://도메인/{키}.txt`로 제공됩니다. 직접 정한 키를 쓰려면 `INDEXNOW_KEY`(8~128자, 영문·숫자·`-`)를 설정합니다. 알림 실패는 서버 로그(`[indexnow]`)에만 남고 저장은 계속됩니다.
 

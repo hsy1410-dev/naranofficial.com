@@ -2,6 +2,14 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": { "api/render.js": { "includeFiles": "{dist,dist-server}/**" } },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "naranofficial\\.kr" }],
+      "destination": "https://www.naranofficial.kr/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/handler?__route=sitemap" },
     { "source": "/api/render", "destination": "/api/render" },

@@ -74,6 +74,17 @@ test('crawler files reach the dynamic renderer instead of static files', async (
   assert.equal(sitemap.destination, '/api/handler?__route=sitemap')
 })
 
+test('the bare official domain permanently redirects to the same path on www', () => {
+  const redirect = config.redirects.find((rule) => rule.destination === 'https://www.naranofficial.kr/:path*')
+  assert.equal(redirect.source, '/:path*')
+  assert.equal(redirect.permanent, true)
+  const host = redirect.has.find((condition) => condition.type === 'host')
+  const pattern = new RegExp(`^(?:${host.value})$`)
+  assert(pattern.test('naranofficial.kr'))
+  assert(!pattern.test('www.naranofficial.kr'))
+  assert(!pattern.test('www.naranfintech.co.kr'))
+})
+
 test('nested admin routes support login, session cookies, protected reads, and logout', async () => {
   let response = await fetch(rewritten('/api/admin/me'))
   assert.equal(response.status, 401)

@@ -5,6 +5,7 @@ import { useContent } from '../lib/content-context'
 import { BrandLogo, Modal } from './ui'
 import { captureVisit } from '../lib/attribution'
 import { useScrollReveal } from '../lib/use-scroll-reveal'
+import './public-site.css'
 
 const navigation = [
   {
@@ -82,7 +83,7 @@ export default function Layout() {
   }, [pathname, hash, powerlinkPrefix])
   useScrollReveal(main, pathname)
   return (
-    <>
+    <div className="public-site">
       <a className="skip-link" href="#main-content">
         본문으로 바로가기
       </a>
@@ -97,6 +98,14 @@ export default function Layout() {
             ))}
           </nav>
           <div className="header-actions">
+            <a
+              className="header-phone"
+              href={`tel:${settings.phone}`}
+              aria-label={`전화 상담 ${settings.phone}`}
+            >
+              <Phone size={15} />
+              {settings.phone}
+            </a>
             <Link
               className="button header-consult"
               to={pathname === '/consultation' ? '#consultation-form' : '/consultation'}
@@ -197,6 +206,6 @@ export default function Layout() {
           <ArrowRight size={17} />
         </Link>
       </div>
-    </>
+    </div>
   )
 }

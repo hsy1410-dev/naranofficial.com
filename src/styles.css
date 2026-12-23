@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Serif+KR:wght@400;500;600&display=swap');
 /* 공개 화면 공통 색상·서체 토큰. 관리자·본문 편집기 전용 스타일은 각 CSS에서 확장합니다. */
 :root {
   font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
@@ -342,6 +342,7 @@ form > label {
   width: 192px;
   height: auto;
   object-fit: contain;
+  flex-shrink: 0;
 }
 .desktop-nav {
   display: flex;
@@ -383,103 +384,6 @@ form > label {
   display: none;
 }
 /* 홈페이지 주요 섹션: 히어로, 카드, 소개, 상담 연결 */
-.home-hero {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
-  align-items: center;
-  padding-block: 44px;
-  min-height: 530px;
-  padding-inline: 44px;
-  margin-top: 28px;
-  margin-bottom: 24px;
-  border-radius: 28px;
-  background: linear-gradient(125deg, #e4f4ff 0%, #f6fbff 55%, #d4ecfa 100%);
-  border: 1px solid #d5e9f6;
-}
-.hero-copy .eyebrow {
-  margin-bottom: 22px;
-  letter-spacing: 1px;
-}
-.hero-copy h1 {
-  font-size: clamp(39px, 3.8vw, 55px);
-  line-height: 1.35;
-  letter-spacing: -2.5px;
-  margin-bottom: 24px;
-  font-weight: 700;
-}
-.hero-description {
-  white-space: pre-line;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.95;
-  margin-bottom: 28px;
-}
-.hero-phone {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: max-content;
-  font-size: 14px;
-  margin-top: 20px;
-  font-weight: 600;
-  color: var(--blue);
-}
-.hero-visual {
-  height: 440px;
-  border-radius: 18px;
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(135deg, #e0f2fe, #c8e8f8 68%, #b2d8ed);
-  box-shadow: 0 18px 42px rgba(23, 57, 81, 0.15);
-}
-.hero-visual > img {
-  display: block;
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-.quick-links {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding-block: 0;
-  border-top: 0;
-  border-bottom: 0;
-  gap: 14px;
-}
-.quick-links a {
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 600;
-  padding: 19px 20px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--surface-shadow);
-}
-.quick-links a > span {
-  font-size: 11px;
-  color: var(--blue);
-  background: var(--sky-soft);
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-.quick-links svg {
-  margin-left: auto;
-  margin-right: 0;
-}
-.quick-links a:hover {
-  color: var(--blue);
-  border-color: #84bddc;
-  background: #f0f9ff;
-}
 .section-heading {
   display: flex;
   align-items: flex-end;
@@ -955,11 +859,6 @@ form > label {
   border-color: var(--navy);
   color: white;
 }
-.lawyer-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 33px;
-}
 .lawyer-photo {
   background: var(--sky-soft);
   overflow: hidden;
@@ -970,29 +869,6 @@ form > label {
   height: 420px;
   object-fit: contain;
   object-position: bottom;
-}
-.lawyer-card .lawyer-photo {
-  transition: background 0.3s;
-}
-.lawyer-card:hover .lawyer-photo {
-  background: #c0d5e6;
-}
-.lawyer-card > span {
-  display: block;
-  margin: 25px 0 9px;
-  font-size: 11px;
-  color: #62829c;
-}
-.lawyer-card h2 {
-  font-size: 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-}
-.lawyer-card > p {
-  font-size: 12px;
-  color: var(--muted);
 }
 .lawyer-detail {
   display: grid;
@@ -1463,15 +1339,6 @@ form > label {
   .container {
     max-width: 1280px;
   }
-  .home-hero {
-    min-height: 590px;
-  }
-  .hero-visual {
-    height: 510px;
-  }
-  .hero-copy h1 {
-    font-size: 60px;
-  }
 }
 /* 좁은 데스크톱부터 열 수·여백을 줄이고 아래 모바일 규칙에서 메뉴와 고정 연락처를 전환합니다. */
 @media (max-width: 1100px) {
@@ -1480,20 +1347,6 @@ form > label {
   }
   .desktop-nav {
     gap: 27px;
-  }
-  .brand-logo {
-    width: 176px;
-  }
-  .home-hero {
-    gap: 40px;
-    min-height: 500px;
-    padding: 34px;
-  }
-  .hero-copy h1 {
-    font-size: 47px;
-  }
-  .hero-visual {
-    height: 410px;
   }
   .section {
     padding-block: 76px;
@@ -1566,44 +1419,11 @@ form > label {
   .site-header {
     height: 76px;
   }
-  .brand-logo {
-    width: 168px;
-  }
   .header-consult {
     min-height: 38px;
     padding: 7px 15px;
     font-size: 10px;
     gap: 12px;
-  }
-  .home-hero {
-    gap: 25px;
-    padding: 25px;
-    min-height: 465px;
-  }
-  .hero-copy h1 {
-    font-size: 37px;
-  }
-  .hero-copy .eyebrow {
-    font-size: 8px;
-    margin-bottom: 24px;
-  }
-  .hero-description {
-    font-size: 12px;
-  }
-  .hero-visual {
-    height: 365px;
-    border-radius: 16px;
-  }
-  .quick-links {
-    gap: 15px;
-  }
-  .quick-links a {
-    font-size: 10px;
-    gap: 8px;
-  }
-  .quick-links svg {
-    margin-right: 0;
-    width: 13px;
   }
   .section h2 {
     font-size: 28px;
@@ -1681,14 +1501,8 @@ form > label {
   .principle-grid h3 {
     font-size: 18px;
   }
-  .lawyer-grid {
-    gap: 20px;
-  }
   .lawyer-photo img {
     height: 280px;
-  }
-  .lawyer-card h2 {
-    font-size: 20px;
   }
   .lawyer-detail {
     gap: 40px;
@@ -1739,9 +1553,6 @@ form > label {
   .site-header {
     height: 72px;
   }
-  .brand-logo {
-    width: 156px;
-  }
   .header-inner {
     gap: 12px;
   }
@@ -1757,62 +1568,11 @@ form > label {
   .header-actions .icon-button {
     width: 32px;
   }
-  .home-hero {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 28px 22px 22px;
-    margin-top: 16px;
-    margin-bottom: 16px;
-    border-radius: 20px;
-    gap: 26px;
-  }
-  .hero-copy h1 {
-    font-size: clamp(30px, 8.5vw, 40px);
-    line-height: 1.4;
-    margin-bottom: 22px;
-    letter-spacing: -2px;
-  }
-  .hero-copy .eyebrow {
-    font-size: 8px;
-    letter-spacing: 0.6px;
-    margin-bottom: 24px;
-  }
-  .hero-description {
-    font-size: 12px;
-    line-height: 2;
-    margin-bottom: 24px;
-  }
-  .hero-phone {
-    font-size: 10px;
-    margin-top: 16px;
-  }
   .button {
     font-size: 11px;
     padding: 11px 18px;
     min-height: 44px;
     gap: 21px;
-  }
-  .hero-visual {
-    height: 285px;
-    border-radius: 14px;
-  }
-  .quick-links {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding-block: 0;
-  }
-  .quick-links a {
-    padding: 12px 15px;
-    font-size: 12px;
-    border: 1px solid var(--line);
-    gap: 16px;
-  }
-  .quick-links a > span {
-    font-size: 11px;
-  }
-  .quick-links svg {
-    width: 16px;
   }
   .section {
     padding-block: 57px;
@@ -2059,15 +1819,8 @@ form > label {
     font-size: 12px;
     min-height: 43px;
   }
-  .lawyer-grid {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
   .lawyer-photo img {
     height: 420px;
-  }
-  .lawyer-card h2 {
-    font-size: 23px;
   }
   .lawyer-detail {
     grid-template-columns: 1fr;

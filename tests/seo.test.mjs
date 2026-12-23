@@ -12,6 +12,7 @@ import {
   rssXml,
   serveSeoFile,
   sitemapXml,
+  siteOrigin,
   structuredData,
 } from '../server/seo.mjs'
 import {
@@ -91,6 +92,40 @@ after(async () => {
   await unlink(file).catch(() => {})
 })
 
+test('production SEO uses the official www domain and development can use its own origin', async () => {
+  const env = { ...process.env }
+  const official = 'https://www.naranofficial.kr'
+  try {
+    delete process.env.SITE_URL
+    process.env.NODE_ENV = 'production'
+    const req = { headers: { host: 'naranofficial.kr' } }
+    assert.equal(siteOrigin(req), official)
+    const head = headTags(pageMeta('/', '', data), data, siteOrigin(req))
+    assert(head.includes(`<link rel="canonical" href="${official}/"/>`))
+    assert(head.includes(`<meta property="og:url" content="${official}/"/>`))
+    assert(head.includes(`"@id":"${official}/#website"`))
+    const robots = response()
+    assert.equal(await serveSeoFile(req, robots, '/robots.txt'), true)
+    assert(robots.body.includes(`Sitemap: ${official}/sitemap.xml`))
+
+    // 실제 저장소 대신 테스트 데이터를 사용하면서 운영 도메인 설정을 확인합니다.
+    process.env.NODE_ENV = 'test'
+    assert.equal(siteOrigin({ headers: { host: '127.0.0.1:5173' } }), 'http://127.0.0.1:5173')
+    process.env.SITE_URL = `${official}/`
+    assert.equal(siteOrigin(req), official)
+    for (const path of ['/sitemap.xml', '/rss.xml', '/llms.txt']) {
+      const res = response()
+      assert.equal(await serveSeoFile(req, res, path), true)
+      assert.equal(res.statusCode, 200)
+      assert(res.body.includes(official))
+      assert(!res.body.includes('http://naranofficial.kr'))
+      assert(!res.body.includes('naranfintech.co.kr'))
+    }
+  } finally {
+    process.env = env
+  }
+})
+
 test('company detail meta uses the company name, type, summary and canonical URL', () => {
   const meta = pageMeta('/companies/seo-company', '', data)
   assert.equal(meta.status, 200)
@@ -111,7 +146,7 @@ test('company detail meta uses the company name, type, summary and canonical URL
     selectedCompany: { ...company, visibility: 'phone' },
   })
   assert.equal(phone.title, '검증코인 전화 상담 안내 | 법무법인 나란')
-  assert.match(phone.description, /전화 상담으로 안내.*1551-7202/)
+  assert.match(phone.description, /전화 상담으로 안내.*1551-7201/)
 })
 
 test('company URLs use the company name and still resolve old ID URLs', () => {
@@ -196,7 +231,7 @@ test('head tags include Open Graph, canonical, feeds, verification and escaped s
   assert.equal(article.headline, '검증코인 - 코인 리딩방 사기 정보')
   assert.equal(article.mainEntityOfPage, 'https://naran.example/companies/' + encodeURIComponent('검증코인'))
   assert.equal(article.dateModified, '2026-10-20T09:30:00.000Z')
-  assert.equal(graph[0].telephone, '1551-7202')
+  assert.equal(graph[0].telephone, '1551-7201')
   const faq = structuredData(pageMeta('/faq', '', data), data, origin)['@graph'].find(
     (n) => n['@type'] === 'FAQPage',
   )

@@ -31,7 +31,7 @@ if (-not (Test-Path -LiteralPath .env.local)) {
 }
 ```
 
-`.env.local`의 `SITE_URL`을 `http://127.0.0.1:5173`으로 수정하세요. 예시의 `https://your-domain.com`을 그대로 두면 로그인·저장 요청이 출처 검증에서 거절됩니다.
+개발 환경의 `SITE_URL`을 `http://127.0.0.1:5173`으로 수정하세요. `.env.development.local`에 설정할 수 있습니다. 운영 주소 `https://www.naranofficial.kr`을 개발 환경에서도 사용하면 로그인·저장 요청이 출처 검증에서 거절됩니다.
 
 외부 연동 없이 시작하려면 `.env`, `.env.local` 및 셸 환경에 실제 Firebase·Telegram·Google Sheets 자격 증명이 설정되어 있지 않은지 확인합니다. **개발 모드라도 Firebase 키가 있으면 연결된 실제 DB를 사용합니다.** 연동 개발에는 별도 테스트 프로젝트를 사용하세요.
 

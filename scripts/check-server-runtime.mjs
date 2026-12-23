@@ -29,7 +29,7 @@ try {
   assert.match(standalone.sanitizeContent(standalone.documentHtml(testDocument)), /<h2>상세 안내<\/h2>/)
   const html = standalone.render('/companies/runtime-check', {
     articles: [],
-    settings: { phone: '1551-7202' },
+    settings: { phone: '1551-7201' },
     rollingCases: [],
     companies: [],
     selectedCompany: {
