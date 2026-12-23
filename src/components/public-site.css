@@ -1,23 +1,29 @@
 /* 공개 화면의 공통 테마. 관리 화면과 편집 문서의 기존 색상 토큰은 그대로 사용합니다. */
-.public-site {
+.public-site,
+.loading-screen,
+.fatal-state {
   --paper: #102b38;
   --navy: #102b38;
-  --navy-deep: #0b202a;
-  --sky-soft: #163542;
-  --line: #345461;
-  --muted: #b5c9d2;
+  --navy-deep: #0b202b;
+  --sky-soft: #163746;
+  --line: #345463;
+  --muted: #b8d1dc;
   --sky-accent: #23b2e7;
   --blue: #23b2e7;
-  --blue-hover: #6bd4f5;
-  --surface: #1b3a48;
-  --surface-hover: #234654;
-  --surface-shadow: 0 14px 36px #071b2426;
-  --ink: #f3f8fa;
+  --blue-hover: #72d2f3;
+  --surface: #193d4e;
+  --surface-hover: #214b5f;
+  --surface-shadow: 0 14px 36px #071b2526;
+  --ink: #f4f9fc;
   background: var(--paper);
   color: var(--ink);
   min-height: 100vh;
   font-size: 16px;
   line-height: 1.75;
+}
+
+:is(.loading-screen, .fatal-state) .button {
+  color: var(--navy);
 }
 
 .public-site .container {
@@ -63,9 +69,9 @@
 }
 .public-site .light-section {
   --ink: #102b38;
-  --blue: #08779e;
-  --muted: #4d6671;
-  background: #f3f7f8;
+  --blue: #096f97;
+  --muted: #466272;
+  background: #f1f8fb;
   color: var(--ink);
 }
 .public-site :is(a, button, summary):focus-visible {
@@ -73,7 +79,7 @@
 }
 .public-site .button {
   background: var(--sky-accent);
-  color: #0b2937;
+  color: #102b38;
   border-color: var(--sky-accent);
   font-weight: 800;
   font-size: 15px;
@@ -88,7 +94,7 @@
 .public-site .button.outline {
   background: transparent;
   color: var(--ink);
-  border-color: #63818d;
+  border-color: #52798a;
 }
 .public-site .button.outline:hover {
   border-color: var(--blue);
@@ -140,10 +146,6 @@
 .public-site .header-inner {
   gap: 20px;
 }
-.public-site .brand-logo {
-  width: 185px;
-  filter: brightness(0) invert(1);
-}
 .public-site .desktop-nav {
   gap: clamp(16px, 2vw, 32px);
 }
@@ -151,7 +153,7 @@
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
-  color: #e4eef2;
+  color: #e4f0f5;
 }
 .public-site .desktop-nav a:hover,
 .public-site .desktop-nav a.active {
@@ -161,7 +163,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #63818d;
+  border: 1px solid #52798a;
   border-radius: 999px;
   padding: 8px 14px;
   font-size: 15px;
@@ -213,7 +215,7 @@
 .hero-description {
   max-width: 690px;
   margin: 0 auto 36px;
-  color: #c5d6df;
+  color: #c8e0ea;
   white-space: pre-line;
   font-size: clamp(16px, 1.5vw, 20px);
   line-height: 1.8;
@@ -320,7 +322,7 @@
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   overflow: hidden;
-  border: 1px solid #d9e3e7;
+  border: 1px solid #d5e5ed;
   border-radius: 16px;
   color: #102b38;
   background: #fff;
@@ -334,7 +336,7 @@
   border-color: var(--sky-accent);
 }
 .public-site .lawyer-photo {
-  background: linear-gradient(160deg, #e6eff2, #cddfe5);
+  background: linear-gradient(160deg, #e5f2f8, #c7e3ef);
 }
 .lawyer-card .lawyer-photo {
   border-radius: 0;
@@ -358,7 +360,7 @@
   min-width: 0;
 }
 .lawyer-card-copy .lawyer-category {
-  color: #08779e;
+  color: #096f97;
   font-weight: 700;
   font-size: 13px;
   margin-bottom: 8px;
@@ -370,18 +372,18 @@
 }
 .lawyer-card-copy > p:not(.lawyer-category) {
   font-size: 14px;
-  color: #4d6671;
+  color: #466272;
 }
 .lawyer-credentials {
   margin: 17px 0 24px;
   padding-left: 17px;
-  color: #536c77;
+  color: #4b6879;
   font-size: 12px;
   line-height: 1.85;
   word-break: keep-all;
 }
 .public-site .lawyer-card-copy .card-link {
-  color: #08779e;
+  color: #096f97;
   width: 100%;
 }
 
@@ -449,7 +451,7 @@
 .public-site .rolling-image,
 .public-site .company-card-image,
 .public-site .company-document {
-  background: #e5eef2;
+  background: #e3f1f7;
   color: #102b38;
 }
 .public-site .rolling-copy > strong {
@@ -470,6 +472,13 @@
   background: var(--sky-soft);
   border: 1px solid var(--line);
   color: var(--ink);
+}
+.public-site .company-cta-copy > p:last-child {
+  color: var(--muted);
+}
+.public-site .company-cta-actions .company-cta-phone {
+  color: var(--ink);
+  border-color: var(--line);
 }
 .public-site .company-cta-phone:hover {
   color: var(--blue);
@@ -498,6 +507,12 @@
 .public-site .promise-visual > img {
   opacity: 0.45;
   filter: none;
+}
+.public-site .promise-quote {
+  color: var(--ink);
+}
+.public-site .promise-visual > span {
+  color: var(--muted);
 }
 .public-site .promise-copy > p:not(.eyebrow),
 .public-site .about-intro > div > p:not(.eyebrow),
@@ -626,14 +641,17 @@
 .public-site :is(input, select, textarea) {
   color: var(--ink);
   background: #102b38;
-  border-color: #4a6976;
+  border-color: #426676;
   font-size: 15px;
 }
 .public-site :is(.company-search, .search-box) input {
   background: transparent;
 }
+.public-site .search-box:focus-within {
+  outline-color: var(--blue);
+}
 .public-site :is(input, textarea)::placeholder {
-  color: #a1bac5;
+  color: #a1c0cf;
   font-size: 14px;
 }
 .public-site :is(input, select, textarea):focus {
@@ -666,10 +684,13 @@
   border-radius: 12px;
 }
 .public-site .modal::backdrop {
-  background: #071b24c7;
+  background: #071b25c7;
+}
+.public-site .modal {
+  box-shadow: var(--surface-shadow);
 }
 .public-site .contact-banner {
-  background: radial-gradient(ellipse at right, #23b2e71b, transparent 72%), #0d2531;
+  background: radial-gradient(ellipse at right, #23b2e71b, transparent 72%), #0d2633;
   border-block: 1px solid var(--line);
   padding: 68px 0;
   color: var(--ink);
@@ -690,7 +711,7 @@
   letter-spacing: -0.035em;
 }
 .public-site .site-footer {
-  color: #c0d0d8;
+  color: #c5dce6;
   background: var(--navy-deep);
 }
 .public-site .footer-motto {
@@ -702,12 +723,18 @@
 .public-site .footer-bottom {
   font-size: 12px;
 }
+.public-site :is(.footer-top, .footer-related, .back-top) {
+  border-color: var(--line);
+}
+.public-site :is(.footer-related p, .footer-related a:hover, .back-top) {
+  color: var(--ink);
+}
 .public-site .footer-bottom > span {
   font-size: 10px;
 }
 .public-site .footer-related a,
 .public-site .footer-bottom {
-  color: #a8bdc7;
+  color: #a9c6d4;
 }
 
 @media (max-width: 1180px) {
@@ -760,7 +787,7 @@
     gap: 8px;
   }
   .public-site .brand-logo {
-    width: 143px;
+    width: 164px;
   }
   .public-site .header-consult {
     font-size: 12px;
@@ -943,6 +970,6 @@
     height: 270px;
   }
   .public-site .brand-logo {
-    width: 120px;
+    width: 132px;
   }
 }

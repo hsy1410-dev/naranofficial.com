@@ -19,15 +19,47 @@ function Metadata() {
   useEffect(() => {
     const meta = pageMeta(pathname, search, content)
     document.title = meta.title
-    for (const [selector, value] of [
-      ['meta[name="robots"]', meta.robots],
-      ['meta[name="description"]', meta.description],
-      ['meta[property="og:title"]', meta.title],
-      ['meta[property="og:description"]', meta.description],
-    ])
-      document.querySelector(selector)?.setAttribute('content', value)
-    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
-    if (canonical && meta.canonicalPath) canonical.href = new URL(meta.canonicalPath, canonical.href).href
+    // RSS 링크는 색인 제외 페이지에도 서버의 정식 origin을 담습니다.
+    const feed = document.querySelector<HTMLLinkElement>('link[type="application/rss+xml"]')
+    const origin = feed ? new URL(feed.href).origin : window.location.origin
+    const canonicalUrl = meta.canonicalPath ? new URL(meta.canonicalPath, origin).href : ''
+    const imageUrl = new URL(meta.image, origin).href
+    for (const [attribute, name, value] of [
+      ['name', 'robots', meta.robots],
+      ['name', 'description', meta.description],
+      ['property', 'og:type', meta.type],
+      ['property', 'og:title', meta.title],
+      ['property', 'og:description', meta.description],
+      ['property', 'og:url', canonicalUrl],
+      ['property', 'og:image', imageUrl],
+      ['property', 'og:image:alt', meta.imageAlt],
+      ['property', 'article:published_time', meta.type === 'article' ? meta.publishedAt : ''],
+      ['property', 'article:modified_time', meta.type === 'article' ? meta.modifiedAt : ''],
+      ['property', 'article:section', meta.section],
+      ['name', 'twitter:card', 'summary_large_image'],
+      ['name', 'twitter:title', meta.title],
+      ['name', 'twitter:description', meta.description],
+      ['name', 'twitter:image', imageUrl],
+    ]) {
+      const existing = document.querySelector<HTMLMetaElement>(`meta[${attribute}="${name}"]`)
+      if (!value) {
+        existing?.remove()
+        continue
+      }
+      const tag = existing || document.createElement('meta')
+      tag.setAttribute(attribute, name)
+      tag.content = value
+      if (!existing) document.head.append(tag)
+    }
+    const existingCanonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (canonicalUrl) {
+      const canonical = existingCanonical || document.createElement('link')
+      canonical.rel = 'canonical'
+      canonical.href = canonicalUrl
+      if (!existingCanonical) document.head.append(canonical)
+    } else {
+      existingCanonical?.remove()
+    }
     // 구조화 데이터는 서버가 첫 화면에만 넣습니다. 다른 페이지로 이동하면 이전 페이지 정보를 지웁니다.
     if (pathname + search !== initialPath)
       document.querySelectorAll('script[type="application/ld+json"][data-seo]').forEach((el) => el.remove())

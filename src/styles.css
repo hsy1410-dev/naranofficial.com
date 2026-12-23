@@ -342,6 +342,7 @@ form > label {
   width: 192px;
   height: auto;
   object-fit: contain;
+  flex-shrink: 0;
 }
 .desktop-nav {
   display: flex;
@@ -1347,9 +1348,6 @@ form > label {
   .desktop-nav {
     gap: 27px;
   }
-  .brand-logo {
-    width: 176px;
-  }
   .section {
     padding-block: 76px;
   }
@@ -1420,9 +1418,6 @@ form > label {
   }
   .site-header {
     height: 76px;
-  }
-  .brand-logo {
-    width: 168px;
   }
   .header-consult {
     min-height: 38px;
@@ -1557,9 +1552,6 @@ form > label {
   }
   .site-header {
     height: 72px;
-  }
-  .brand-logo {
-    width: 156px;
   }
   .header-inner {
     gap: 12px;
