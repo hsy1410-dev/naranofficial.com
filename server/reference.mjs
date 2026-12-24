@@ -252,8 +252,21 @@ export async function requestPublicData(pathname = '/') {
     data.landing = await landingData(pathname.slice(data.powerlinkPrefix.length))
   return data
 }
+const referrerSources = [
+  [/(^|\.)blog\.naver\.com$/, '네이버 블로그'],
+  [/(^|\.)cafe\.naver\.com$/, '네이버 카페'],
+  [/(^|\.)search\.naver\.com$/, '네이버 검색'],
+  [/(^|\.)naver\.com$/, '네이버'],
+  [/(^|\.)google\.[a-z.]+$/, '구글 검색'],
+  [/(^|\.)daum\.net$/, '다음'],
+  [/(^|\.)kakao\.com$/, '카카오'],
+  [/(^|\.)instagram\.com$/, '인스타그램'],
+  [/(^|\.)facebook\.com$/, '페이스북'],
+  [/(^|\.)youtube\.com$|^youtu\.be$/, '유튜브'],
+  [/(^|\.)bing\.com$/, '빙 검색'],
+]
 // 토큰에서 복호화한 키워드를 우선하고, 없으면 검색 매개변수와 참조 주소로 유입을 분류합니다.
-export async function attribution(fields) {
+export async function attribution(fields, siteUrl) {
   const params = new URLSearchParams(fields.queryString)
   const token = fields.landingPath.startsWith(powerlinkPrefix())
     ? fields.landingPath.slice(powerlinkPrefix().length).split('?')[0]
@@ -262,25 +275,28 @@ export async function attribution(fields) {
     (await decryptKeyword(token)) ||
     ['n_keyword', 'n_query', 'keyword', 'query', 'utm_term'].map((key) => params.get(key)).find(Boolean) ||
     ''
-  let referrerHost = ''
+  let referrer = '',
+    referrerHost = ''
   try {
-    referrerHost = new URL(fields.referrer).hostname
+    const url = new URL(fields.referrer)
+    if (['http:', 'https:'].includes(url.protocol) && url.origin !== siteUrl) {
+      referrer = fields.referrer
+      referrerHost = url.hostname
+    }
   } catch {
     /* direct visit */
   }
+  const referredSite = referrerSources.find(([pattern]) => pattern.test(referrerHost))?.[1]
   const visitSource =
     token || params.has('n_keyword') || params.has('n_query') || params.has('NaPm')
       ? '네이버 파워링크'
       : params.has('gclid') || params.has('gbraid') || params.has('wbraid')
         ? '구글 광고'
-        : /(^|\.)naver\.com$/.test(referrerHost)
-          ? '네이버 검색'
-          : /(^|\.)google\.[a-z.]+$/.test(referrerHost)
-            ? '구글 검색'
-            : params.get('utm_source') || (referrerHost ? '외부 사이트' : '직접 방문')
+        : referredSite || params.get('utm_source')?.trim() || referrerHost || '직접 방문'
   return {
     keyword: keyword.slice(0, 120),
     landingToken: token.slice(0, 800),
     visitSource: visitSource.slice(0, 120),
+    referrer,
   }
 }

@@ -23,7 +23,7 @@ import {
 import { deliver, integrationConfig } from './integrations.mjs'
 import { serveLocalMedia, uploadImage, deleteUnusedImage } from './media.mjs'
 import { sitemap } from './render.mjs'
-import { articleUrls, indexNowEnabled, notifySearchEngines } from './seo.mjs'
+import { articleUrls, indexNowEnabled, notifySearchEngines, siteOrigin } from './seo.mjs'
 import { attribution, companyDetail, landingData, referenceAdmin, requestPublicData } from './reference.mjs'
 
 // 업로드의 base64 오버헤드와 업체 본문 크기를 고려하되, 요청을 읽는 중에도 상한을 검사합니다.
@@ -117,7 +117,8 @@ export default async function handler(req, res) {
         return json(res, 200, { id: requestId, localPreview: isLocal() && !firebaseConfigured() })
       }
       await rateLimit('submit:' + clientIp(req), 5, 15 * 60 * 1000)
-      const tracking = await attribution(fields)
+      const siteUrl = siteOrigin(req)
+      const tracking = await attribution(fields, siteUrl)
       const now = new Date().toISOString()
       const delivery = { status: 'pending', attempts: 0 }
       // 앞선 조회 이후 동시에 도착한 요청도 다시 비교하고, 외부 알림보다 먼저 저장합니다.
@@ -130,6 +131,7 @@ export default async function handler(req, res) {
           id: requestId,
           ...fields,
           ...tracking,
+          siteUrl,
           requestHash: hash,
           consentAt: now,
           consentVersion: '2026-09-28',

@@ -2,6 +2,7 @@ import { google } from 'googleapis'
 import { randomUUID } from 'node:crypto'
 import { get, mutate, firebaseConfigured } from './store.mjs'
 import { HttpError } from './validation.mjs'
+import { siteOrigin } from './seo.mjs'
 
 // 키의 존재 여부만 확인합니다. 실제 권한·수신 성공은 별도 접수로 검증해야 합니다.
 export const integrationConfig = () => ({
@@ -19,7 +20,26 @@ const statusLabels = {
   completed: '상담 완료',
   closed: '종결',
 }
-// OPERATIONS.md의 시트 A~P 열 순서와 일치해야 합니다. 열을 바꾸면 기존 문서도 함께 맞추세요.
+// OPERATIONS.md의 시트 A~Q 열 순서와 일치해야 합니다.
+const sheetHeaders = [
+  '접수번호',
+  '접수일시',
+  '성함',
+  '연락처',
+  '분야',
+  '내용',
+  '연락 가능 시간',
+  '상태',
+  '담당자',
+  '접수 페이지',
+  '동의일시',
+  '유입 경로',
+  '광고/검색 키워드',
+  '최초 방문 페이지',
+  '검색 매개변수',
+  '유입 사이트 주소',
+  '접수 홈페이지 주소',
+]
 export function sheetRow(r) {
   return [
     r.id,
@@ -33,25 +53,29 @@ export function sheetRow(r) {
     r.assignee,
     r.source,
     r.consentAt,
-    r.visitSource || '',
+    r.visitSource || '확인 불가',
     r.keyword || '',
     r.landingPath || '',
     r.queryString || '',
-    r.referrer || '',
+    r.referrer || '확인 불가',
+    r.siteUrl || siteOrigin(),
   ]
 }
 export function telegramText(r) {
+  const siteUrl = r.siteUrl || siteOrigin()
   return [
     '📩 나란 · 새로운 상담 신청',
     `접수번호: ${r.id}`,
     `성함: ${r.name}`,
     `연락처: ${r.phone}`,
     `분야: ${r.category}`,
-    `유입 경로: ${r.visitSource || '직접 방문'}`,
+    `유입 경로: ${r.visitSource || '확인 불가'}`,
+    `유입 사이트 주소: ${r.referrer || '확인 불가'}`,
+    `접수 홈페이지 주소: ${siteUrl}`,
     `광고·검색 키워드: ${r.keyword || '없음'}`,
     `연락 가능 시간: ${r.preferredTime || '미지정'}`,
     `내용: ${r.details.slice(0, 1800) || '미입력'}`,
-    `관리자: ${process.env.SITE_URL || ''}/admin`,
+    `관리자: ${siteUrl}/admin`,
   ].join('\n')
 }
 export async function sendTelegram(r) {
@@ -82,22 +106,39 @@ export async function syncSheet(r) {
   const sheets = google.sheets({ version: 'v4', auth }),
     spreadsheetId = process.env.GOOGLE_SHEET_ID
   const tab = "'" + (process.env.GOOGLE_SHEET_NAME || '상담접수').replace(/'/g, "''") + "'"
-  const existing = await sheets.spreadsheets.values.get(
-    { spreadsheetId, range: `${tab}!A:A` },
+  const existing = await sheets.spreadsheets.values.batchGet(
+    { spreadsheetId, ranges: [`${tab}!A:A`, `${tab}!A1:Q1`] },
     { timeout: 10000, retry: false },
   )
+  const [idRange, headerRange] = existing.data.valueRanges || []
+  const ids = idRange?.values || []
+  const headers = headerRange?.values?.[0] || []
+  // 기존 헤더와 데이터는 유지하고 추가된 빈 헤더만 자동으로 채웁니다.
+  if (headers[0] === '접수번호' || (!ids.length && !headers.some(Boolean))) {
+    const missingHeaders = sheetHeaders.map((label, index) => (headers[index] ? null : label))
+    if (missingHeaders.some(Boolean))
+      await sheets.spreadsheets.values.update(
+        {
+          spreadsheetId,
+          range: `${tab}!A1:Q1`,
+          valueInputOption: 'RAW',
+          requestBody: { values: [missingHeaders] },
+        },
+        { timeout: 10000, retry: false },
+      )
+  }
   // 접수번호로 기존 행을 찾아 갱신합니다. 조회와 쓰기는 하나의 원자적 작업이 아닙니다.
-  const row = existing.data.values?.findIndex((v) => v[0] === r.id) ?? -1
+  const row = ids.findIndex((v) => v[0] === r.id)
   // RAW로 기록해 사용자 입력이 시트 수식으로 실행되지 않게 합니다.
   const params = { spreadsheetId, valueInputOption: 'RAW', requestBody: { values: [sheetRow(r)] } }
   if (row >= 0)
     await sheets.spreadsheets.values.update(
-      { ...params, range: `${tab}!A${row + 1}:P${row + 1}` },
+      { ...params, range: `${tab}!A${row + 1}:Q${row + 1}` },
       { timeout: 10000, retry: false },
     )
   else
     await sheets.spreadsheets.values.append(
-      { ...params, range: `${tab}!A:P`, insertDataOption: 'INSERT_ROWS' },
+      { ...params, range: `${tab}!A:Q`, insertDataOption: 'INSERT_ROWS' },
       { timeout: 10000, retry: false },
     )
   return { message: '접수번호 기준으로 시트에 반영했습니다.' }

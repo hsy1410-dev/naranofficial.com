@@ -48,6 +48,7 @@ export type Consultation = {
   createdAt: string
   updatedAt: string
   source: string
+  siteUrl?: string
   keyword?: string
   visitSource?: string
   landingPath?: string

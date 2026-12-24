@@ -15,10 +15,15 @@ export function captureVisit(prefix = '/p/') {
     ['n_keyword', 'n_query', 'NaPm', 'gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_term'].some((key) =>
       params.has(key),
     )
-  // 30분 동안 최초 방문을 유지하되 새로운 광고 유입이면 갱신합니다.
+  const referrer =
+    document.referrer && new URL(document.referrer).origin !== window.location.origin ? document.referrer : ''
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+  const externalVisit = !fallback && referrer && (!navigation || navigation.type === 'navigate')
+  // 30분 동안 최초 방문을 유지하되 새 외부 유입이나 광고 유입이면 갱신합니다.
   if (
     previous &&
     Date.now() - previous.capturedAt < 30 * 60 * 1000 &&
+    !externalVisit &&
     (!campaign ||
       (previous.landingPath === window.location.pathname && previous.queryString === window.location.search))
   ) {
@@ -28,7 +33,7 @@ export function captureVisit(prefix = '/p/') {
   fallback = {
     landingPath: window.location.pathname.slice(0, 1000),
     queryString: window.location.search.slice(0, 2000),
-    referrer: document.referrer.slice(0, 1000),
+    referrer: referrer.slice(0, 1000),
     capturedAt: Date.now(),
   }
   try {
